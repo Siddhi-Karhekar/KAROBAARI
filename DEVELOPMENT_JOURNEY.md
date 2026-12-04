@@ -247,3 +247,37 @@ Ran the backend on the team laptop (Windows, PowerShell) against a real Supabase
 **Action for each developer's `.env`:** set `SARVAM_MODEL=sarvam-105b-conversations` and delete or comment out `SARVAM_REASONING_EFFORT`. That setting only applies to `sarvam-105b`.
 
 **Next planned step:** push to GitHub and get CI green; then save each conversation turn and the founder profile through the backend, and add per-user rate limiting.
+
+---
+
+## Entry 3: First push to GitHub and first CI run
+
+**Date:** 4 December 2026
+
+### A. Task performed
+
+Pushed the code to `github.com/Siddhi-Karhekar/KAROBAARI` (branch `main`, 51 files) and checked the first run of the CI workflow.
+
+### B. Implementation details
+
+- Before committing, `git status` was checked to confirm that `backend/.env` and `backend/.venv/` were not staged; `.gitignore` excluded both as intended.
+- Commit: "Backend skeleton: authenticated messages API, Sarvam adapter, Supabase RLS schema, CI".
+
+### C. Problems encountered
+
+- No failures. All four CI jobs printed a "Node.js 20 is deprecated" warning: `actions/checkout@v4`, `actions/setup-python@v5` and `gitleaks/gitleaks-action@v2` target Node.js 20, which GitHub now runs on Node.js 24. Dependabot opened pull requests the same minute to move to `checkout` v7, `setup-python` v7 and `gitleaks-action` v3.
+
+### D. Testing and verification
+
+| CI job | Result (run 47310464879) |
+| --- | --- |
+| Backend lint, types, tests, audit | `ruff` clean; `mypy` no issues in 36 files; 70 tests passed; `pip-audit` no known vulnerabilities |
+| Supabase RLS policies | "All RLS checks passed." on GitHub's PostgreSQL |
+| Semgrep SAST | 188 rules on 41 files, 0 findings. First successful Semgrep run (it could not run in the original build environment; see Entry 1) |
+| Secret scan (Gitleaks) | No leaks found in the git history |
+
+### E. Current development status
+
+- CI: **Done** and green on `main`.
+- Dependabot pull requests: **Done**. #1 (`gitleaks-action` v3), #2 (`checkout` v7) and #3 (`setup-python` v7) were merged after their CI checks passed. #3 conflicted with #2 because both edited the same two lines of `ci.yml`; the conflict was resolved so that both upgrades were kept. The final CI run on `main` (47311985528) passed all four jobs with no warnings, so the Node.js 20 notices are gone. One run shows as cancelled: the workflow's `cancel-in-progress` setting stopped the run for #1 when #2 was merged a moment later, which is expected.
+- Next planned step: conversation memory (save each turn and the founder profile through the backend with the Supabase secret key, server-side only) and per-user rate limiting.
